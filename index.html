@@ -1047,14 +1047,22 @@
       generarPDFReporte(res.registros, `Reporte_Anual_${sesionActual.nombre.replace(/\s+/g, '_')}.pdf`, `Docente: ${sesionActual.nombre} | Gestión Anual`, true);
     }
 
-    async function descargarPDFAdmin() {
+   async function descargarPDFAdmin() {
       if (registrosFiltradosActuales.length === 0) { alert("No hay datos en la vista filtrada para imprimir."); return; }
       let detalles = [];
       if (document.getElementById('filtroCurso').value) detalles.push(`Curso: ${document.getElementById('filtroCurso').value}`);
       if (document.getElementById('filtroArea').value) detalles.push(`Área: ${obtenerSiglaArea(document.getElementById('filtroArea').value)}`);
       if (document.getElementById('filtroDocente').value) detalles.push(`Docente: ${document.getElementById('filtroDocente').value}`);
       const sub = detalles.length > 0 ? `Filtros: ${detalles.join(" | ")} (${registrosFiltradosActuales.length} Casos)` : `Consolidado General Anual (${registrosFiltradosActuales.length} Casos)`;
-      generarPDFReporte(registrosFiltradosActuales, `Consolidado_Anual_${new Date().toISOString().slice(0,10)}.pdf`, sub, false);
+
+      // Ordena por Curso y luego alfabéticamente por Estudiante para juntar sus reprobaciones
+      const listaOrdenada = [...registrosFiltradosActuales].sort((a, b) => {
+        const cmpCurso = String(a[2] || '').localeCompare(String(b[2] || ''));
+        if (cmpCurso !== 0) return cmpCurso;
+        return String(a[3] || '').localeCompare(String(b[3] || ''));
+      });
+
+      generarPDFReporte(listaOrdenada, `Consolidado_Anual_${new Date().toISOString().slice(0,10)}.pdf`, sub, false);
     }
 
     function generarPDFReporte(lista, nombreArchivo, subtituloExtra, esReporteDocente) {
